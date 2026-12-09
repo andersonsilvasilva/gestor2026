@@ -135,3 +135,36 @@ Não rode `php artisan migrate` direto em produção — sem terminal confiável
 ## 4. Depois do deploy (não urgente)
 
 - Limpar o `env_copia` que existe hoje na pasta real do app em produção (não é acessível pela web, mas tem senhas em texto puro).
+
+## 4. Atualização de 09/12/2026 — Laravel 12 + página Licença e Privacidade
+
+Produção: PHP 8.3 (ok, Laravel 12 exige 8.2+). Migrations já aplicadas em produção, nada de banco.
+
+Enviar por FTP para `urpics_projeto_files/` (pacote pronto em `D:\dev\deploy_2026-12-09\urpics_projeto_files\`):
+- `composer.json`, `composer.lock`
+- `routes/web.php`
+- `resources/views/licenca/index.blade.php` (novo)
+- `resources/views/components/side-bar.blade.php`
+- `resources/views/components/layout-app.blade.php`
+
+Nunca sobrescrever o `.env` de produção.
+
+Via SSH, dentro de `urpics_projeto_files/`:
+```bash
+# 1) backup antes de mexer
+cp composer.lock composer.lock.bak-20261209
+cp -r vendor vendor.bak-20261209        # opcional, desfaz rápido em caso de erro
+
+# 2) depois do upload dos arquivos acima
+composer install --no-dev --optimize-autoloader --no-interaction
+php artisan optimize:clear
+php artisan about | grep -E "Laravel Version|PHP Version"   # deve mostrar 12.76.0 / 8.3.x
+
+# 3) conferir
+composer audit --no-dev
+```
+Se `composer` não existir no PATH: `php composer.phar install --no-dev ...` ou `curl -sS https://getcomposer.org/installer | php`.
+
+Testar depois: login, home, clientes, agenda, um relatório (Jasper no VPS) e `/licenca`.
+
+Rollback: `rm -rf vendor && mv vendor.bak-20261209 vendor && mv composer.lock.bak-20261209 composer.lock`, restaurar o `composer.json` antigo e `php artisan optimize:clear`.
