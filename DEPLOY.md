@@ -138,33 +138,19 @@ Não rode `php artisan migrate` direto em produção — sem terminal confiável
 
 ## 4. Atualização de 09/12/2026 — Laravel 12 + página Licença e Privacidade
 
-Produção: PHP 8.3 (ok, Laravel 12 exige 8.2+). Migrations já aplicadas em produção, nada de banco.
+Produção: PHP 8.3 e **sem SSH** (Single Web Hosting) — o `composer install` roda no PC e o `vendor/` sobe pronto por FTP/Gerenciador de Arquivos. Migrations já aplicadas em produção; nada de banco.
 
-Enviar por FTP para `urpics_projeto_files/` (pacote pronto em `D:\dev\deploy_2026-12-09\urpics_projeto_files\`):
-- `composer.json`, `composer.lock`
-- `routes/web.php`
-- `resources/views/licenca/index.blade.php` (novo)
-- `resources/views/components/side-bar.blade.php`
-- `resources/views/components/layout-app.blade.php`
+O `composer.json` fixa `config.platform.php = 8.3.0` para o lock servir no PHP 8.3 de produção (sem isso, rodando PHP 8.4 local, o Composer escolhia Symfony 8, que exige PHP 8.4.1+ e derrubaria o site).
 
-Nunca sobrescrever o `.env` de produção.
+Pacote pronto em `D:\dev\deploy_2026-12-09\`:
+- `urpics_projeto_files\` — `composer.json`, `composer.lock`, `routes/web.php`, `resources/views/licenca/index.blade.php`, `resources/views/components/side-bar.blade.php`, `resources/views/components/layout-app.blade.php`
+- `vendor.zip` — `vendor/` gerado com `composer install --no-dev --optimize-autoloader` (~190 MB, ~8.700 arquivos)
 
-Via SSH, dentro de `urpics_projeto_files/`:
-```bash
-# 1) backup antes de mexer
-cp composer.lock composer.lock.bak-20261209
-cp -r vendor vendor.bak-20261209        # opcional, desfaz rápido em caso de erro
+Passo a passo (hPanel > Arquivos > Gerenciador de Arquivos, dentro de `urpics_projeto_files/`):
+1. Backup: renomear `vendor` para `vendor_old_20261209` e baixar uma cópia de `composer.json`/`composer.lock`/`routes/web.php`.
+2. Enviar o conteúdo de `urpics_projeto_files\` do pacote (sobrescrevendo). **Nunca sobrescrever o `.env`.**
+3. Enviar `vendor.zip` para `urpics_projeto_files/` e extrair ali (cria a pasta `vendor/`). Depois apagar o zip.
+4. Limpar cache: apagar os `.php` de `storage/framework/views/` e `bootstrap/cache/*.php` (exceto `.gitignore`).
+5. Testar: login, home, clientes, agenda, um relatório e `/licenca`.
 
-# 2) depois do upload dos arquivos acima
-composer install --no-dev --optimize-autoloader --no-interaction
-php artisan optimize:clear
-php artisan about | grep -E "Laravel Version|PHP Version"   # deve mostrar 12.76.0 / 8.3.x
-
-# 3) conferir
-composer audit --no-dev
-```
-Se `composer` não existir no PATH: `php composer.phar install --no-dev ...` ou `curl -sS https://getcomposer.org/installer | php`.
-
-Testar depois: login, home, clientes, agenda, um relatório (Jasper no VPS) e `/licenca`.
-
-Rollback: `rm -rf vendor && mv vendor.bak-20261209 vendor && mv composer.lock.bak-20261209 composer.lock`, restaurar o `composer.json` antigo e `php artisan optimize:clear`.
+Rollback: apagar `vendor`, renomear `vendor_old_20261209` de volta para `vendor`, restaurar os arquivos do backup e limpar o cache de novo.
