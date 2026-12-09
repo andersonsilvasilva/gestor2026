@@ -12,7 +12,7 @@
         "geekcom/phpjasper-laravel": "^1.1",
         "igorescobar/jquery-mask-plugin": "^1.14",
         "laravel/fortify": "^1.25",
-        "laravel/framework": "^11.31",
+        "laravel/framework": "^12.74",
         "laravel/tinker": "^2.9",
         "tecnickcom/tcpdf": "^6.2.13"
     },
